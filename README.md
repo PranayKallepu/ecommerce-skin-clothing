@@ -1,40 +1,47 @@
 # ecommerce-skin-clothing
 
-A reusable React + TypeScript UI component library designed for modern e-commerce "Clothing" product detail pages (PDP).
+A production-grade, extensible React + TypeScript UI component library designed for modern e-commerce "Clothing" product detail pages (PDP).
 
 ## Features
 
 - 📱 **Mobile-First Design**: Optimized layouts for mobile devices.
-- 🎨 **Customizable**: Clean, minimal styling that fits various brand aesthetics.
-- ⚡ **TypeScript Support**: Fully typed components and interfaces.
-- 🧩 **Modular Components**:
-  - `ProductCard`: Main PDP container.
-  - `ProductGallery`: Interactive image slider.
-  - `ProductInfo`: Displays price, discount, and ratings.
-  - `ProductAttributes`: Selectors for size and color.
+- 🎨 **Theming System**: Built-in Tailwind preset and theme tokens for extensive customization.
+- ⚙️ **Component Overrides**: Inject your own components (e.g., custom Buttons) via the `components` prop.
+- ⚡ **TypeScript Support**: Fully typed components and strict type contracts.
+- 🧩 **Modular Architecture**: Clean separation between primitives, commerce blocks, and composite layouts.
+
+## Architecture
+
+The library follows a strict presentation-only architecture, ensuring no coupling to application business logic (Redux, API calls, etc.). All interaction data is passed up via props.
+
+- `primitives/`: Low-level UI components (e.g., `Button`).
+- `commerce/`: E-commerce domain blocks (e.g., `VariantSelector`, `SizeChart`).
+- `layouts/`: Skin-specific compositions (e.g., `ProductCard`, `ProductGallery`).
+- `theme/`: Centralized design tokens and Tailwind preset.
 
 ## Installation
 
-You can install this package locally or via npm (if published).
+You can install this package locally or via npm.
 
 ### Using npm
 
 ```bash
-# If published to npm registry
 npm install ecommerce-skin-clothing
-
-# For local development (adjust path as needed)
-npm install ../path/to/ecommerce-skin-clothing
 ```
 
-### Using yarn
+Then, to ensure proper styling, include the provided Tailwind preset in your host application's `tailwind.config.ts` (or `.js`):
 
-```bash
-# If published to npm registry
-yarn add ecommerce-skin-clothing
+```typescript
+import { ecommerceSkinPreset } from 'ecommerce-skin-clothing';
 
-# For local development (adjust path as needed)
-yarn add file:../path/to/ecommerce-skin-clothing
+export default {
+  presets: [ecommerceSkinPreset], // Inherit base theme tokens
+  content: [
+    // ... your app's internal paths
+    './node_modules/ecommerce-skin-clothing/dist/**/*.js', // Ensure the library's classes are parsed
+  ],
+  // ...
+};
 ```
 
 ## Usage
@@ -49,16 +56,13 @@ const sampleProduct: ClothingProduct = {
   id: 'sk-101',
   name: 'Essential Cotton T-Shirt',
   brand: 'Malicc Basic',
-  description: 'Crafted from 100% organic cotton, this t-shirt offers breathable comfort required for everyday wear.',
+  description: 'Crafted from 100% organic cotton...',
   price: 35.00,
   discountPrice: 24.99,
   currency: 'USD',
-  images: [
-    '/images/shirt-front.jpg',
-    '/images/shirt-back.jpg',
-  ],
+  images: ['/images/shirt-front.jpg', '/images/shirt-back.jpg'],
   sizes: ['S', 'M', 'L', 'XL'],
-  colors: ['#000000', '#FFFFFF', '#6B7280'], // Black, White, Gray
+  colors: ['#000000', '#FFFFFF'],
   material: '100% Cotton',
   fit: 'Regular',
   gender: 'Men',
@@ -68,23 +72,15 @@ const sampleProduct: ClothingProduct = {
 };
 
 const ProductPage = () => {
-  const handleAddToCart = (product, size, color) => {
-    console.log('Added via Skin:', product.id, size, color);
-    // Add to your cart logic here
-  };
-
-  const handleBuyNow = (product, size, color) => {
-    console.log('Buy Now via Skin:', product.id, size, color);
-    // Proceed to checkout logic here
-  };
-
   return (
-    <div className="min-h-screen bg-gray-50">
-      <ProductCard 
-        product={sampleProduct} 
-        onAddToCart={handleAddToCart}
-        onBuyNow={handleBuyNow} 
-      />
+    <div className="bg-gray-50 flex items-center justify-center">
+      <div className="w-full max-w-md">
+        <ProductCard 
+          product={sampleProduct} 
+          onAddToCart={(product, size, color) => console.log('Added:', product.id)}
+          onBuyNow={(product, size, color) => console.log('Buy Now:', product.id)} 
+        />
+      </div>
     </div>
   );
 };
@@ -92,47 +88,49 @@ const ProductPage = () => {
 export default ProductPage;
 ```
 
-## API Reference
+### Component Overrides
 
-### `ClothingProduct` Interface
+You can inject custom UI into specific slots via the `components` prop. This allows the host app to swap out elements without having to fork the library:
 
-| Property | Type | Description |
-|----------|------|-------------|
-| `id` | `string` | Unique product identifier. |
-| `name` | `string` | Name of the product. |
-| `brand` | `string` | Brand name. |
-| `description` | `string` | Detailed product description. |
-| `price` | `number` | Original price. |
-| `discountPrice` | `number` (optional) | Sale price. |
-| `currency` | `string` | Currency code (e.g., 'USD'). |
-| `images` | `string[]` | Array of image URLs. |
-| `sizes` | `ClothingSize[]` | Available sizes ('S', 'M', 'L', 'XL', 'XXL'). |
-| `colors` | `string[]` | Array of hex color codes or names. |
-| `material` | `string` | Fabric material info. |
-| `fit` | `ClothingFit` | Fit type ('Slim', 'Regular', 'Oversized'). |
-| `gender` | `ClothingGender` | Target gender ('Men', 'Women', 'Unisex'). |
-| `stock` | `number` | Available stock count. |
-| `rating` | `number` | Average rating (0-5). |
-| `reviewCount` | `number` (optional) | Total number of reviews. |
+```tsx
+import { CustomButton } from '@/components/ui/CustomButton';
 
-### `ProductCard` Props
+// ...
+<ProductCard
+  product={product}
+  components={{
+    // Replaces the default Add To Cart button
+    AddToCartButton: CustomButton, 
+  }}
+/>
+```
 
-| Prop | Type | Description |
-|------|------|-------------|
-| `product` | `ClothingProduct` | The product data object. |
-| `onAddToCart` | `(product, size, color) => void` | Callback function triggered when "Add to Cart" is clicked. |
-| `onBuyNow` | `(product, size, color) => void` | Callback function triggered when "Buy Now" is clicked. |
+### ClassName Override Support
 
-## Development
+All exported components (Layouts, Commerce blocks, and Primitives) accept a `className` prop to easily override top-level styling:
 
-To build the library locally:
+```tsx
+<ProductCard className="mt-12 shadow-2xl rounded-xl overflow-hidden" product={product} />
+```
+
+## Available Exports
+
+- **Types**: `ClothingProduct`, `ClothingSize`, `ClothingFit`, `ClothingGender`, `ComponentOverrides`, `ProductCardComponents`
+- **Layouts**: `ProductCard`, `ProductGallery`, `ProductInfo`
+- **Commerce Blocks**: `VariantSelector`, `SizeChart`
+- **Primitives**: `Button`
+- **Theme**: `ecommerceSkinPreset`, `tokens`
+
+## Developing Locally
+
+If you are developing this library further, run:
 
 ```bash
 # Install dependencies
 npm install
 
-# Build the package
+# Build the package (outputs to /dist using tsup)
 npm run build
 ```
 
-This uses `tsup` to bundle the library into the `dist` folder.
+This uses `tsup` to bundle the library into ESM, CJS, and TypeScript declaration files, ensuring optimal tree-shaking for host applications.

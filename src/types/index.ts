@@ -28,3 +28,13 @@ export interface ClothingProduct {
     rating: number;
     reviewCount?: number;
 }
+
+export interface ComponentOverrides {
+    className?: string;
+}
+
+export interface ProductCardComponents {
+    AddToCartButton?: React.ComponentType<any>;
+    BuyNowButton?: React.ComponentType<any>;
+}
+
